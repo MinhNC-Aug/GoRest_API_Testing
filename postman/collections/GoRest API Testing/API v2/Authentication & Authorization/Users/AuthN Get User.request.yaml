@@ -1,0 +1,608 @@
+$kind: http-request
+url: "{{baseUrl}}/{{api_v2}}/{{userPath}}"
+method: GET
+scripts:
+  - type: beforeRequest
+    code: "const userSchema =
+      JSON.parse(pm.collectionVariables.get(\"userSchema\"));\r
+
+      const errorSchema =
+      JSON.parse(pm.collectionVariables.get(\"errorSchema\"));\r
+
+      \r
+
+      const validateError =
+      JSON.parse(pm.collectionVariables.get(\"validateError\"));\r
+
+      \r
+
+      if (!pm.collectionVariables.get(\"getUserAuthNTestCases\")) {\r
+
+      \r
+
+      \    const testCases = [\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user list successfully with valid token\",\r
+
+      \            header: [\r
+
+      \                {\r
+
+      \                    key: \"Content-Type\",\r
+
+      \                    value: \"application/json\"\r
+
+      \                },\r
+
+      \                {\r
+
+      \                    key: \"Authorization\",\r
+
+      \                    value: \"Bearer \" +
+      pm.environment.get(\"validToken\")\r
+
+      \                }\r
+
+      \            ],\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user list successfully with no token\",\r
+
+      \            header: [\r
+
+      \                {\r
+
+      \                    key: \"Content-Type\",\r
+
+      \                    value: \"application/json\"\r
+
+      \                }\r
+
+      \            ],\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot get user list with deleted token\",\r
+
+      \            header: [\r
+
+      \                {\r
+
+      \                    key: \"Content-Type\",\r
+
+      \                    value: \"application/json\"\r
+
+      \                },\r
+
+      \                {\r
+
+      \                    key: \"Authorization\",\r
+
+      \                    value: \"Bearer \" +
+      pm.environment.get(\"deletedToken\")\r
+
+      \                }\r
+
+      \            ],\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 401,\r
+
+      \                schema: errorSchema,\r
+
+      \                errors: {\r
+
+      \                    message: validateError.notAuthenticate\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot get user list with expired token\",\r
+
+      \            header: [\r
+
+      \                {\r
+
+      \                    key: \"Content-Type\",\r
+
+      \                    value: \"application/json\"\r
+
+      \                },\r
+
+      \                {\r
+
+      \                    key: \"Authorization\",\r
+
+      \                    value: \"Bearer \" +
+      pm.environment.get(\"expiredToken\")\r
+
+      \                }\r
+
+      \            ],\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 401,\r
+
+      \                schema: errorSchema,\r
+
+      \                errors: {\r
+
+      \                    message: validateError.notAuthenticate\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot get user list with malformed token\",\r
+
+      \            header: [\r
+
+      \                {\r
+
+      \                    key: \"Content-Type\",\r
+
+      \                    value: \"application/json\"\r
+
+      \                },\r
+
+      \                {\r
+
+      \                    key: \"Authorization\",\r
+
+      \                    value: pm.environment.get(\"validToken\")\r
+
+      \                }\r
+
+      \            ],\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 401,\r
+
+      \                schema: errorSchema,\r
+
+      \                errors: {\r
+
+      \                    message: validateError.notAuthenticate\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get specific user successfully with valid token\",\r
+
+      \            id: pm.collectionVariables.get(\"userId\"),\r
+
+      \            header: [\r
+
+      \                {\r
+
+      \                    key: \"Content-Type\",\r
+
+      \                    value: \"application/json\"\r
+
+      \                },\r
+
+      \                {\r
+
+      \                    key: \"Authorization\",\r
+
+      \                    value: \"Bearer \" +
+      pm.environment.get(\"validToken\")\r
+
+      \                }\r
+
+      \            ],\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot get specific user with no token\",\r
+
+      \            id: pm.collectionVariables.get(\"userId\"),\r
+
+      \            header: [\r
+
+      \                {\r
+
+      \                    key: \"Content-Type\",\r
+
+      \                    value: \"application/json\"\r
+
+      \                }\r
+
+      \            ],\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 401,\r
+
+      \                schema: errorSchema,\r
+
+      \                errors: {\r
+
+      \                    message: validateError.notAuthenticate\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot get specific user with deleted token\",\r
+
+      \            id: pm.collectionVariables.get(\"userId\"),\r
+
+      \            header: [\r
+
+      \                {\r
+
+      \                    key: \"Content-Type\",\r
+
+      \                    value: \"application/json\"\r
+
+      \                },\r
+
+      \                {\r
+
+      \                    key: \"Authorization\",\r
+
+      \                    value: \"Bearer \" +
+      pm.environment.get(\"deletedToken\")\r
+
+      \                }\r
+
+      \            ],\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 401,\r
+
+      \                schema: errorSchema,\r
+
+      \                errors: {\r
+
+      \                    message: validateError.notAuthenticate\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot get specific user with expired token\",\r
+
+      \            id: pm.collectionVariables.get(\"userId\"),\r
+
+      \            header: [\r
+
+      \                {\r
+
+      \                    key: \"Content-Type\",\r
+
+      \                    value: \"application/json\"\r
+
+      \                },\r
+
+      \                {\r
+
+      \                    key: \"Authorization\",\r
+
+      \                    value: \"Bearer \" +
+      pm.environment.get(\"expiredToken\")\r
+
+      \                }\r
+
+      \            ],\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 401,\r
+
+      \                schema: errorSchema,\r
+
+      \                errors: {\r
+
+      \                    message: validateError.notAuthenticate\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot get specific user with malformed token\",\r
+
+      \            id: pm.collectionVariables.get(\"userId\"),\r
+
+      \            header: [\r
+
+      \                {\r
+
+      \                    key: \"Content-Type\",\r
+
+      \                    value: \"application/json\"\r
+
+      \                },\r
+
+      \                {\r
+
+      \                    key: \"Authorization\",\r
+
+      \                    value: pm.environment.get(\"validToken\")\r
+
+      \                }\r
+
+      \            ],\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 401,\r
+
+      \                schema: errorSchema,\r
+
+      \                errors: {\r
+
+      \                    message: validateError.notAuthenticate\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \    ];\r
+
+      \r
+
+      \    pm.collectionVariables.set(\"getUserAuthNTestCases\",
+      JSON.stringify(testCases));\r
+
+      \r
+
+      \    pm.collectionVariables.set(\"caseIndex\", 0);\r
+
+      }\r
+
+      \r
+
+      const cases =
+      JSON.parse(pm.collectionVariables.get(\"getUserAuthNTestCases\"));\r
+
+      const index = parseInt(pm.collectionVariables.get(\"caseIndex\"));\r
+
+      \r
+
+      const currentCase = cases[index];\r
+
+      \r
+
+      pm.variables.set(\"currentCase\", JSON.stringify(currentCase));\r
+
+      \r
+
+      pm.collectionVariables.set(\"requestBody\",
+      JSON.stringify(currentCase.body))\r
+
+      \r
+
+      currentCase.header.forEach(h => {\r
+
+      \    pm.request.headers.upsert({\r
+
+      \        key: h.key,\r
+
+      \        value: h.value\r
+
+      \    });\r
+
+      });\r
+
+      \r
+
+      if (currentCase.id) {\r
+
+      \    pm.request.url.path.push(currentCase.id)\r
+
+      }"
+    language: text/javascript
+  - type: afterResponse
+    code: "const currentCase = JSON.parse(pm.variables.get(\"currentCase\"));\r
+
+      const expected = currentCase.expected;\r
+
+      const contentType = pm.response.headers.get(\"content-type\");\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Status code is ${expected.statusCode}`, ()
+      => {\r
+
+      \    pm.response.to.have.status(expected.statusCode);\r
+
+      });\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Response content-type is JSON`, () => {\r
+
+      \    pm.expect(contentType).to.include(\"application/json\");\r
+
+      });\r
+
+      \r
+
+      if (!contentType || !contentType.includes(\"application/json\")) {\r
+
+      \    return;\r
+
+      }\r
+
+      const response = pm.response.json()\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Schema is valid`, () => {\r
+
+      \    if (Array.isArray(response)) {\r
+
+      \        pm.expect(response.length, \"No error
+      message\").to.be.greaterThan(0);\r
+
+      \        response.forEach((item, index) => {\r
+
+      \            pm.expect(item, `Item at index ${index} failed
+      schema`).to.have.jsonSchema(expected.schema);\r
+
+      \        });\r
+
+      \    } else {\r
+
+      \        pm.response.to.have.jsonSchema(expected.schema);\r
+
+      \    }\r
+
+      });\r
+
+      \r
+
+      if (pm.response.code == 401) {\r
+
+      \    pm.test(`${currentCase.name} - Response body shows correct error
+      messages`, () => {\r
+
+      \        const expectedErrors = currentCase.expected.errors;\r
+
+      \        Object.entries(expectedErrors).forEach(([key, message]) => {\r
+
+      \            pm.expect(response).to.have.property(key);\r
+
+      \            pm.expect(response[key]).to.include(message);\r
+
+      \        });\r
+
+      \    });\r
+
+      }\r
+
+      \r
+
+      let cases =
+      JSON.parse(pm.collectionVariables.get(\"getUserAuthNTestCases\"));\r
+
+      let index = parseInt(pm.collectionVariables.get(\"caseIndex\"));\r
+
+      index++;\r
+
+      \r
+
+      if (index < cases.length) {\r
+
+      \    pm.collectionVariables.set(\"caseIndex\", index);\r
+
+      \    pm.execution.setNextRequest(pm.info.requestName);\r
+
+      } else {\r
+
+      \    pm.collectionVariables.unset(\"getUserAuthNTestCases\");\r
+
+      \    pm.collectionVariables.unset(\"caseIndex\");\r
+
+      }"
+    language: text/javascript
+order: 2000

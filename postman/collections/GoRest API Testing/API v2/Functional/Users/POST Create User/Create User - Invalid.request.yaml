@@ -1,0 +1,1309 @@
+$kind: http-request
+url: "{{baseUrl}}/{{api_v2}}/{{userPath}}"
+method: POST
+body:
+  type: json
+  content: "{{requestBody}}"
+scripts:
+  - type: beforeRequest
+    code: "const userData = {\r
+
+      \    name: pm.variables.replaceIn(\"{{$randomUserName}}\"),\r
+
+      \    gender: (Math.random() > 0.5 ? \"male\" : \"female\"),\r
+
+      \    status: (Math.random() > 0.5 ? \"active\" : \"inactive\")\r
+
+      };\r
+
+      \r
+
+      const validationErrorSchema =
+      JSON.parse(pm.collectionVariables.get(\"validationErrorSchema\"));\r
+
+      const errorSchema =
+      JSON.parse(pm.collectionVariables.get(\"errorSchema\"));\r
+
+      \r
+
+      const validateError =
+      JSON.parse(pm.collectionVariables.get(\"validateError\"));\r
+
+      \r
+
+      if (!pm.collectionVariables.get(\"createInvalidUserTestCases\")) {\r
+
+      \r
+
+      \    const testCases = [\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with no request body\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: null,\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    name: validateError.missingName,\r
+
+      \                    email: validateError.missingEmail,\r
+
+      \                    gender: validateError.missingGender,\r
+
+      \                    status: validateError.missingStatus\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with empty request body\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {},\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    name: validateError.missingName,\r
+
+      \                    email: validateError.missingEmail,\r
+
+      \                    gender: validateError.missingGender,\r
+
+      \                    status: validateError.missingStatus\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with missing name field\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: userData.gender,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    name: validateError.missingName\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with empty name\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: \"\",\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: userData.gender,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    name: validateError.missingName\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with invalid data type for
+      name\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: 123,\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: userData.gender,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    name: validateError.missingName\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with name as white space\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: \"    \",\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: userData.gender,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    name: validateError.missingName\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with name too short\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: \"12\",\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: userData.gender,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    name: validateError.tooShortName\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with name too long\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: \"a\".repeat(201),\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: userData.gender,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    name: validateError.tooLongName\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with name as null\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: null,\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: userData.gender,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    name: validateError.missingName\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with missing email field\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                gender: userData.gender,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    email: validateError.missingEmail\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with invalid email format\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email: \"email\",\r
+
+      \                gender: userData.gender,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    email: validateError.invalidEmail\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with malformed email format\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email: \"email@test..com\",\r
+
+      \                gender: userData.gender,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    email: validateError.invalidEmail\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with invalid data type for
+      email\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email: 123,\r
+
+      \                gender: userData.gender,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    email: validateError.invalidEmail\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with existed email\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email: pm.collectionVariables.get(\"userEmail\"),\r
+
+      \                gender: userData.gender,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    email: validateError.duplicateEmail\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with email as null\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email: null,\r
+
+      \                gender: userData.gender,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    email: validateError.missingEmail\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with missing gender field\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    gender: validateError.missingGender\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with invalid gender\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: \"other\",\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    gender: validateError.invalidGender\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with invalid data type for
+      gender\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: 123,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    gender: validateError.invalidGender\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with gender as null\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: null,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    gender: validateError.invalidGender\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with missing status field\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: userData.gender\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    status: validateError.missingStatus\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with invalid status\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: userData.gender,\r
+
+      \                status: \"other\"\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    status: validateError.invalidStatus\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with invalid data type for
+      status\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: userData.gender,\r
+
+      \                status: 123\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    status: validateError.invalidStatus\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with status as null\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: userData.gender,\r
+
+      \                status: null\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 422,\r
+
+      \                schema: validationErrorSchema,\r
+
+      \                errors: {\r
+
+      \                    status: validateError.invalidStatus\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with incorrect content-type\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"text/plain\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: userData.gender,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 415,\r
+
+      \                schema: errorSchema,\r
+
+      \                errors: {\r
+
+      \                    message: validateError.wrongContentType\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot create user with incorrect endpoint\",\r
+
+      \            invalidUrl: true,\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: userData.gender,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 405,\r
+
+      \                schema: errorSchema,\r
+
+      \                errors: {\r
+
+      \                    message: validateError.wrongMethod\r
+
+      \                }\r
+
+      \            }\r
+
+      \        }\r
+
+      \r
+
+      \    ];\r
+
+      \r
+
+      \    pm.collectionVariables.set(\"createInvalidUserTestCases\",
+      JSON.stringify(testCases));\r
+
+      \r
+
+      \    pm.collectionVariables.set(\"caseIndex\", 0);\r
+
+      }\r
+
+      \r
+
+      const cases =
+      JSON.parse(pm.collectionVariables.get(\"createInvalidUserTestCases\"));\r
+
+      const index = parseInt(pm.collectionVariables.get(\"caseIndex\"));\r
+
+      \r
+
+      const currentCase = cases[index];\r
+
+      \r
+
+      pm.variables.set(\"currentCase\", JSON.stringify(currentCase));\r
+
+      \r
+
+      pm.collectionVariables.set(\"requestBody\",
+      JSON.stringify(currentCase.body))\r
+
+      \r
+
+      pm.request.headers.upsert({\r
+
+      \    key: currentCase.header.key,\r
+
+      \    value: currentCase.header.value\r
+
+      });\r
+
+      \r
+
+      if (currentCase.invalidUrl) {\r
+
+      \    pm.request.url.path.push(pm.collectionVariables.get(\"userId\"));\r
+
+      }"
+    language: text/javascript
+  - type: afterResponse
+    code: "const currentCase = JSON.parse(pm.variables.get(\"currentCase\"));\r
+
+      const contentType = pm.response.headers.get(\"content-type\");\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Status code is
+      ${currentCase.expected.statusCode}`, () => {\r
+
+      \    pm.response.to.have.status(currentCase.expected.statusCode);\r
+
+      });\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Response content-type is JSON`, () => {\r
+
+      \    pm.expect(contentType).to.include(\"application/json\");\r
+
+      });\r
+
+      \r
+
+      if (!contentType || !contentType.includes(\"application/json\")) {\r
+
+      \    return;\r
+
+      }\r
+
+      const response = pm.response.json()\r
+
+      \r
+
+      pm.test(`${currentCase.name} - POST error response schema is valid`, () =>
+      {\r
+
+      \    pm.response.to.have.jsonSchema(currentCase.expected.schema);\r
+
+      });\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Response body shows correct error
+      messages`, () => {\r
+
+      \    const expectedErrors = currentCase.expected.errors;\r
+
+      \    if (currentCase.expected.statusCode === 422) {\r
+
+      \        pm.expect(response.length, \"No error
+      message\").to.be.greaterThan(0);\r
+
+      \        Object.entries(expectedErrors).forEach(([field, message]) => {\r
+
+      \            const error = response.find(e => e.field === field);\r
+
+      \            pm.expect(error, `Missing error for field:
+      ${field}`).to.exist;\r
+
+      \            pm.expect(error.message).to.include(message);\r
+
+      \        });\r
+
+      \    } else {\r
+
+      \        Object.entries(expectedErrors).forEach(([key, message]) => {\r
+
+      \            pm.expect(response).to.have.property(key);\r
+
+      \            pm.expect(response[key]).to.include(message);\r
+
+      \        });\r
+
+      \    }\r
+
+      \r
+
+      });\r
+
+      \r
+
+      let cases =
+      JSON.parse(pm.collectionVariables.get(\"createInvalidUserTestCases\"));\r
+
+      let index = parseInt(pm.collectionVariables.get(\"caseIndex\"));\r
+
+      index++;\r
+
+      \r
+
+      if (index < cases.length) {\r
+
+      \    pm.collectionVariables.set(\"caseIndex\", index);\r
+
+      \    pm.execution.setNextRequest(pm.info.requestName);\r
+
+      } else {\r
+
+      \    pm.collectionVariables.unset(\"createInvalidUserTestCases\");\r
+
+      \    pm.collectionVariables.unset(\"currentCase\");\r
+
+      \    pm.collectionVariables.unset(\"caseIndex\");\r
+
+      \    pm.collectionVariables.unset(\"requestBody\");\r
+
+      }"
+    language: text/javascript
+order: 2000

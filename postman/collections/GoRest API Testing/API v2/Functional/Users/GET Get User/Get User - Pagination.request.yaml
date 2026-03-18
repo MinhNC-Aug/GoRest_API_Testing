@@ -1,0 +1,655 @@
+$kind: http-request
+url: "{{baseUrl}}/{{api_v2}}/{{userPath}}"
+method: GET
+scripts:
+  - type: beforeRequest
+    code: "const userSchema =
+      JSON.parse(pm.collectionVariables.get(\"userSchema\"))\r
+
+      const errorSchema =
+      JSON.parse(pm.collectionVariables.get(\"errorSchema\"));\r
+
+      \r
+
+      if (!pm.collectionVariables.get(\"getPaginationTestCases\")) {\r
+
+      \r
+
+      \    const testCases = [\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with negative page number show first
+      page\",\r
+
+      \            query: { page: \"-1\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema,\r
+
+      \                paginationCheck: {\r
+
+      \                    currentPage: 1,\r
+
+      \                    userPerPage: 10\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with page number as 0 show first page\",\r
+
+      \            query: { page: \"0\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema,\r
+
+      \                paginationCheck: {\r
+
+      \                    currentPage: 1,\r
+
+      \                    userPerPage: 10\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with page number not exist show empty
+      page\",\r
+
+      \            query: { page: \"99999\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema,\r
+
+      \                paginationCheck: {\r
+
+      \                    currentPage: 99999,\r
+
+      \                    userPerPage: 10,\r
+
+      \                    isEmpty: true\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with non-numeric page number show first
+      page\",\r
+
+      \            query: { page: \"abc\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema,\r
+
+      \                paginationCheck: {\r
+
+      \                    currentPage: 1,\r
+
+      \                    userPerPage: 10\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with empty page number show first page\",\r
+
+      \            query: { page: \"\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema,\r
+
+      \                paginationCheck: {\r
+
+      \                    currentPage: 1,\r
+
+      \                    userPerPage: 10\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with negative page limit show first page
+      with default limit\",\r
+
+      \            query: { per_page: \"-1\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema,\r
+
+      \                paginationCheck: {\r
+
+      \                    currentPage: 1,\r
+
+      \                    userPerPage: 10\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with page limit as 0 show first page with
+      default limit\",\r
+
+      \            query: { per_page: \"0\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema,\r
+
+      \                paginationCheck: {\r
+
+      \                    currentPage: 1,\r
+
+      \                    userPerPage: 10\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with non-numeric page limit show first page
+      with default limit\",\r
+
+      \            query: { per_page: \"abc\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema,\r
+
+      \                paginationCheck: {\r
+
+      \                    currentPage: 1,\r
+
+      \                    userPerPage: 10\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with empty page limit show first page with
+      default limit\",\r
+
+      \            query: { per_page: \"\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema,\r
+
+      \                paginationCheck: {\r
+
+      \                    currentPage: 1,\r
+
+      \                    userPerPage: 10\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Number of user per page is not more than page
+      limit\",\r
+
+      \            query: { per_page: \"5\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema,\r
+
+      \                paginationCheck: {\r
+
+      \                    userPerPage: 5\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Total pages quantity is calculated correctly\",\r
+
+      \            query: {\r
+
+      \                per_page: \"5\"\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema,\r
+
+      \                paginationCheck: {\r
+
+      \                    calculateTotalPage: true\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Users should not be duplicated across different
+      pages\",\r
+
+      \            query: {\r
+
+      \                per_page: \"5\",\r
+
+      \                page: \"1\"\r
+
+      \            },\r
+
+      \            expected: {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema,\r
+
+      \                paginationCheck: {\r
+
+      \                    noDuplicateAcrossPages: true,\r
+
+      \                    pagesToCheck: 3\r
+
+      \                }\r
+
+      \            }\r
+
+      \        }\r
+
+      \r
+
+      \    ];\r
+
+      \r
+
+      \    pm.collectionVariables.set(\"getPaginationTestCases\",
+      JSON.stringify(testCases));\r
+
+      \r
+
+      \    pm.collectionVariables.set(\"caseIndex\", 0);\r
+
+      }\r
+
+      \r
+
+      const cases =
+      JSON.parse(pm.collectionVariables.get(\"getPaginationTestCases\"));\r
+
+      const index = parseInt(pm.collectionVariables.get(\"caseIndex\"));\r
+
+      \r
+
+      const currentCase = cases[index];\r
+
+      \r
+
+      pm.variables.set(\"currentCase\", JSON.stringify(currentCase));\r
+
+      \r
+
+      pm.request.url.query.clear();\r
+
+      \r
+
+      let page = pm.collectionVariables.get(\"paginationPage\");\r
+
+      \r
+
+      for (let key in currentCase.query) {\r
+
+      \    const value = currentCase.query[key].toString();\r
+
+      \    if (key === \"id\") {\r
+
+      \        pm.request.url.path.push(value)\r
+
+      \    } else {\r
+
+      \        pm.request.url.query.add({\r
+
+      \            key: key,\r
+
+      \            value: value\r
+
+      \        });\r
+
+      \    }\r
+
+      }\r
+
+      \r
+
+      if (currentCase.expected.paginationCheck?.noDuplicateAcrossPages) {\r
+
+      \r
+
+      \    if (!pm.collectionVariables.get(\"paginationPage\")) {\r
+
+      \        pm.collectionVariables.set(\"paginationPage\", 1);\r
+
+      \        pm.collectionVariables.set(\"collectedUserIds\",
+      JSON.stringify([]));\r
+
+      \    }\r
+
+      \r
+
+      \    const page = pm.collectionVariables.get(\"paginationPage\");\r
+
+      \r
+
+      \    pm.request.url.query.upsert({\r
+
+      \        key: \"page\",\r
+
+      \        value: page.toString()\r
+
+      \    });\r
+
+      }"
+    language: text/javascript
+  - type: afterResponse
+    code: "const currentCase = JSON.parse(pm.variables.get(\"currentCase\"));\r
+
+      const expected = currentCase.expected;\r
+
+      const totalUsers =
+      parseInt(pm.response.headers.get(\"x-pagination-total\"));\r
+
+      const perPage =
+      parseInt(pm.response.headers.get(\"x-pagination-limit\"));\r
+
+      const totalPages =
+      parseInt(pm.response.headers.get(\"x-pagination-pages\"));\r
+
+      const currentPage =
+      parseInt(pm.response.headers.get(\"x-pagination-page\"));\r
+
+      const contentType = pm.response.headers.get(\"content-type\");\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Status code is ${expected.statusCode}`, ()
+      => {\r
+
+      \    pm.response.to.have.status(expected.statusCode);\r
+
+      });\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Response content-type is JSON`, () => {\r
+
+      \    pm.expect(contentType).to.include(\"application/json\");\r
+
+      });\r
+
+      \r
+
+      if (!contentType || !contentType.includes(\"application/json\")) {\r
+
+      \    return;\r
+
+      }\r
+
+      const response = pm.response.json()\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Schema is valid`, () => {\r
+
+      \    if (Array.isArray(response)) {\r
+
+      \        if (!expected.paginationCheck.isEmpty) {\r
+
+      \            pm.expect(response.length, \"No error
+      message\").to.be.greaterThan(0);\r
+
+      \        }\r
+
+      \        response.forEach((item, index) => {\r
+
+      \            pm.expect(item, `Item at index ${index} failed
+      schema`).to.have.jsonSchema(expected.schema);\r
+
+      \        });\r
+
+      \    } else {\r
+
+      \        pm.response.to.have.jsonSchema(expected.schema);\r
+
+      \    }\r
+
+      });\r
+
+      \r
+
+      if (expected.paginationCheck.currentPage) {\r
+
+      \    pm.test(`${currentCase.name} - Current page is
+      ${expected.paginationCheck.currentPage}`, () => {\r
+
+      \        pm.expect(currentPage).to.equal(expected.paginationCheck.current\
+      Page);\r
+
+      \    });\r
+
+      }\r
+
+      \r
+
+      if (expected.paginationCheck.userPerPage) {\r
+
+      \    pm.test(`${currentCase.name} - Users per page <=
+      ${expected.paginationCheck.userPerPage}`, () => {\r
+
+      \        pm.expect(response.length).to.be.at.most(expected.paginationChec\
+      k.userPerPage);\r
+
+      \    });\r
+
+      }\r
+
+      \r
+
+      if (expected.paginationCheck.calculateTotalPage) {\r
+
+      \    const calculated = Math.ceil(totalUsers / perPage);\r
+
+      \    pm.test(`${currentCase.name} - Total pages calculated correctly`, ()
+      => {\r
+
+      \        pm.expect(totalPages).to.equal(calculated);\r
+
+      \    });\r
+
+      }\r
+
+      \r
+
+      if (expected.paginationCheck?.noDuplicateAcrossPages) {\r
+
+      \    let storedIds =
+      JSON.parse(pm.collectionVariables.get(\"collectedUserIds\"));\r
+
+      \    const pagesToCheck = expected.paginationCheck.pagesToCheck;\r
+
+      \    response.forEach(user => {\r
+
+      \        pm.test(`${currentCase.name} - User ${user.id} not duplicated`,
+      () => {\r
+
+      \            pm.expect(storedIds.includes(user.id)).to.be.false;\r
+
+      \        });\r
+
+      \        storedIds.push(user.id);\r
+
+      \    });\r
+
+      \r
+
+      \    pm.collectionVariables.set(\"collectedUserIds\",
+      JSON.stringify(storedIds));\r
+
+      \    let currentPage =
+      parseInt(pm.collectionVariables.get(\"paginationPage\"));\r
+
+      \    if (currentPage < pagesToCheck) {\r
+
+      \        pm.collectionVariables.set(\"paginationPage\", currentPage +
+      1);\r
+
+      \        pm.execution.setNextRequest(pm.info.requestName);\r
+
+      \        return;\r
+
+      \    } else {\r
+
+      \        pm.collectionVariables.unset(\"paginationPage\");\r
+
+      \        pm.collectionVariables.unset(\"collectedUserIds\");\r
+
+      \    }\r
+
+      }\r
+
+      \r
+
+      let cases =
+      JSON.parse(pm.collectionVariables.get(\"getPaginationTestCases\"));\r
+
+      let index = parseInt(pm.collectionVariables.get(\"caseIndex\"));\r
+
+      index++;\r
+
+      \r
+
+      if (index < cases.length) {\r
+
+      \    pm.collectionVariables.set(\"caseIndex\", index);\r
+
+      \    pm.execution.setNextRequest(pm.info.requestName);\r
+
+      } else {\r
+
+      \    pm.collectionVariables.unset(\"getPaginationTestCases\");\r
+
+      \    pm.collectionVariables.unset(\"caseIndex\");\r
+
+      }"
+    language: text/javascript
+order: 3000

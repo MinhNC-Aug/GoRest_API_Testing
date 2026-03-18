@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/{{api_v2}}/{{userPath}}"
+method: GET
+headers:
+  Authorization: Bearer {{validToken}}
+auth:
+  type: bearer
+  credentials:
+    token: "{{rateLimitedToken}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      pm.collectionVariables.set("rateLimitCounter", 0);
+      pm.collectionVariables.unset("prevRemaining");
+      pm.collectionVariables.unset("lastReset");
+    language: text/javascript
+  - type: afterResponse
+    code: pm.execution.setNextRequest("2. Exhaust Rate Limit");
+    language: text/javascript
+order: 1000

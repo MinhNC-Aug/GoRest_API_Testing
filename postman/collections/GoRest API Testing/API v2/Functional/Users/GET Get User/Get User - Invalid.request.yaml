@@ -1,0 +1,505 @@
+$kind: http-request
+url: "{{baseUrl}}/{{api_v2}}/{{userPath}}"
+method: GET
+scripts:
+  - type: beforeRequest
+    code: "const userSchema =
+      JSON.parse(pm.collectionVariables.get(\"userSchema\"))\r
+
+      const errorSchema =
+      JSON.parse(pm.collectionVariables.get(\"errorSchema\"));\r
+
+      \r
+
+      if (!pm.collectionVariables.get(\"getInvalidUserTestCases\")) {\r
+
+      \r
+
+      \    const testCases = [\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot get user with negative id\",\r
+
+      \            query: { id: \"-1\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 404,\r
+
+      \                schema: errorSchema,\r
+
+      \                errors: {\r
+
+      \                    message: \"Resource not found\"\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot get user with id as 0\",\r
+
+      \            query: { id: \"0\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 404,\r
+
+      \                schema: errorSchema,\r
+
+      \                errors: {\r
+
+      \                    message: \"Resource not found\"\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot get user with id not exist\",\r
+
+      \            query: { id: \"99999\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 404,\r
+
+      \                schema: errorSchema,\r
+
+      \                errors: {\r
+
+      \                    message: \"Resource not found\"\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot get user with non-numeric id\",\r
+
+      \            query: { id: \"abc\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 404,\r
+
+      \                schema: errorSchema,\r
+
+      \                errors: {\r
+
+      \                    message: \"Resource not found\"\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot get user with name not exist\",\r
+
+      \            query: { name: \"user_\" + Date.now() },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: null\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with empty name show first page\",\r
+
+      \            query: { name: \"\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema,\r
+
+      \                headers: {\r
+
+      \                    \"x-pagination-page\": \"1\",\r
+
+      \                    \"x-pagination-limit\": \"10\"\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot get user with email not exist\",\r
+
+      \            query: { email: \"user_\" + Date.now() },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: null\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with empty email show first page\",\r
+
+      \            query: { email: \"\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema,\r
+
+      \                headers: {\r
+
+      \                    \"x-pagination-page\": \"1\",\r
+
+      \                    \"x-pagination-limit\": \"10\"\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot get user with gender not exist\",\r
+
+      \            query: { gender: \"test\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: null\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with empty gender show first page\",\r
+
+      \            query: { gender: \"\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema,\r
+
+      \                headers: {\r
+
+      \                    \"x-pagination-page\": \"1\",\r
+
+      \                    \"x-pagination-limit\": \"10\"\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot get user with status not exist\",\r
+
+      \            query: { status: \"test\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: null\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with empty status show first page\",\r
+
+      \            query: { status: \"\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema,\r
+
+      \                headers: {\r
+
+      \                    \"x-pagination-page\": \"1\",\r
+
+      \                    \"x-pagination-limit\": \"10\"\r
+
+      \                }\r
+
+      \            }\r
+
+      \        }\r
+
+      \r
+
+      \    ];\r
+
+      \r
+
+      \    pm.collectionVariables.set(\"getInvalidUserTestCases\",
+      JSON.stringify(testCases));\r
+
+      \r
+
+      \    pm.collectionVariables.set(\"caseIndex\", 0);\r
+
+      }\r
+
+      \r
+
+      const cases =
+      JSON.parse(pm.collectionVariables.get(\"getInvalidUserTestCases\"));\r
+
+      const index = parseInt(pm.collectionVariables.get(\"caseIndex\"));\r
+
+      \r
+
+      const currentCase = cases[index];\r
+
+      \r
+
+      pm.variables.set(\"currentCase\", JSON.stringify(currentCase));\r
+
+      \r
+
+      pm.request.url.query.clear();\r
+
+      \r
+
+      for (let key in currentCase.query) {\r
+
+      \    const value = currentCase.query[key].toString();\r
+
+      \    if (key === \"id\") {\r
+
+      \        pm.request.url.path.push(value)\r
+
+      \    } else {\r
+
+      \        pm.request.url.query.add({\r
+
+      \            key: key,\r
+
+      \            value: value\r
+
+      \        });\r
+
+      \    }\r
+
+      }"
+    language: text/javascript
+  - type: afterResponse
+    code: "const currentCase = JSON.parse(pm.variables.get(\"currentCase\"));\r
+
+      const expected = currentCase.expected;\r
+
+      const contentType = pm.response.headers.get(\"content-type\");\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Status code is ${expected.statusCode}`, ()
+      => {\r
+
+      \    pm.response.to.have.status(expected.statusCode);\r
+
+      });\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Response content-type is JSON`, () => {\r
+
+      \    pm.expect(contentType).to.include(\"application/json\");\r
+
+      });\r
+
+      \r
+
+      if (!contentType || !contentType.includes(\"application/json\")) {\r
+
+      \    return;\r
+
+      }\r
+
+      const response = pm.response.json()\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Schema is valid`, () => {\r
+
+      \    if (Array.isArray(response)) {\r
+
+      \        if (response.length === 0) {\r
+
+      \            pm.expect(response, \"Response should be empty
+      array\").to.be.an(\"array\").that.is.empty;\r
+
+      \        } else {\r
+
+      \            response.forEach((item, index) => {\r
+
+      \                pm.expect(item, `Item at index ${index} failed schema`)\r
+
+      \                    .to.have.jsonSchema(expected.schema);\r
+
+      \            });\r
+
+      \        }\r
+
+      \    } else {\r
+
+      \        pm.response.to.have.jsonSchema(expected.schema);\r
+
+      \    }\r
+
+      });\r
+
+      \r
+
+      if (currentCase.expected.errors) {\r
+
+      \    pm.test(`${currentCase.name} - Response body shows correct error
+      messages`, () => {\r
+
+      \        const expectedErrors = currentCase.expected.errors;\r
+
+      \        Object.entries(expectedErrors).forEach(([key, message]) => {\r
+
+      \            pm.expect(response).to.have.property(key);\r
+
+      \            pm.expect(response[key]).to.include(message);\r
+
+      \        })\r
+
+      \    });\r
+
+      }\r
+
+      \r
+
+      if (currentCase.expected.headers) {\r
+
+      \    Object.keys(expected.headers).forEach(key => {\r
+
+      \        pm.test(`${currentCase.name} - Header ${key} to be
+      ${expected.headers[key]}`, () => {\r
+
+      \            pm.expect(pm.response.headers.get(key)).to.equal(expected.he\
+      aders[key].toString());\r
+
+      \        });\r
+
+      \    });\r
+
+      }\r
+
+      \r
+
+      let cases =
+      JSON.parse(pm.collectionVariables.get(\"getInvalidUserTestCases\"));\r
+
+      let index = parseInt(pm.collectionVariables.get(\"caseIndex\"));\r
+
+      index++;\r
+
+      \r
+
+      if (index < cases.length) {\r
+
+      \    pm.collectionVariables.set(\"caseIndex\", index);\r
+
+      \    pm.execution.setNextRequest(pm.info.requestName);\r
+
+      } else {\r
+
+      \    pm.collectionVariables.unset(\"getInvalidUserTestCases\");\r
+
+      \    pm.collectionVariables.unset(\"caseIndex\");\r
+
+      }"
+    language: text/javascript
+order: 2000

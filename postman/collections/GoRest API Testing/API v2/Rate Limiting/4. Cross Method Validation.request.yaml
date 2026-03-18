@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{baseUrl}}/{{api_v2}}/{{userPath}}"
+method: POST
+headers:
+  Authorization: Bearer {{validToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "{{$randomUserName}}",
+      "email": "{{$randomEmail}}",
+      "gender": "male",
+      "status": "active"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{rateLimitedToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Same token should still be rate limited across methods", () => {
+          pm.expect(pm.response.code).to.equal(429);
+      });
+
+      pm.execution.setNextRequest("5. Cross Token Validation");
+    language: text/javascript
+order: 4000

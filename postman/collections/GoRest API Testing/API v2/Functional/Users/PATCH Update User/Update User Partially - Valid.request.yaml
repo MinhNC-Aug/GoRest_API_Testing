@@ -1,0 +1,506 @@
+$kind: http-request
+url: "{{baseUrl}}/{{api_v2}}/{{userPath}}"
+method: PATCH
+body:
+  type: json
+  content: "{{requestBody}}"
+scripts:
+  - type: beforeRequest
+    code: "const userData = {\r
+
+      \    name: pm.variables.replaceIn(\"{{$randomUserName}}\"),\r
+
+      \    gender: (Math.random() > 0.5 ? \"male\" : \"female\"),\r
+
+      \    status: (Math.random() > 0.5 ? \"active\" : \"inactive\")\r
+
+      };\r
+
+      \r
+
+      const userSchema =
+      JSON.parse(pm.collectionVariables.get(\"userSchema\"));\r
+
+      \r
+
+      if (!pm.collectionVariables.get(\"updatePartialUserTestCases\")) {\r
+
+      \r
+
+      \    const testCases = [\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Update user name having 3 characters\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: { name: \"bbb\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Update user name having 200 characters\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: { name: \"b\".repeat(200) },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Update user email\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: { email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase() },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Update user gender to male\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: { gender: \"male\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Update user gender to female\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: { gender: \"female\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Update user status to active\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: { status: \"active\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Update user status to inactive\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: { status: \"inactive\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Update multiple fields\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: userData.gender,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema: userSchema\r
+
+      \            }\r
+
+      \        }\r
+
+      \r
+
+      \    ];\r
+
+      \r
+
+      \    pm.collectionVariables.set(\"updatePartialUserTestCases\",
+      JSON.stringify(testCases));\r
+
+      \r
+
+      \    pm.collectionVariables.set(\"caseIndex\", 0);\r
+
+      }\r
+
+      \r
+
+      const cases =
+      JSON.parse(pm.collectionVariables.get(\"updatePartialUserTestCases\"));\r
+
+      const index = parseInt(pm.collectionVariables.get(\"caseIndex\"));\r
+
+      \r
+
+      const currentCase = cases[index];\r
+
+      \r
+
+      pm.variables.set(\"currentCase\", JSON.stringify(currentCase));\r
+
+      \r
+
+      let expectedBody = {\r
+
+      \    name: currentCase.body.hasOwnProperty(\"name\")\r
+
+      \        ? currentCase.body.name\r
+
+      \        : pm.collectionVariables.get(\"userName\"),\r
+
+      \r
+
+      \    email: currentCase.body.hasOwnProperty(\"email\")\r
+
+      \        ? currentCase.body.email\r
+
+      \        : pm.collectionVariables.get(\"userEmail\"),\r
+
+      \r
+
+      \    gender: currentCase.body.hasOwnProperty(\"gender\")\r
+
+      \        ? currentCase.body.gender\r
+
+      \        : pm.collectionVariables.get(\"userGender\"),\r
+
+      \r
+
+      \    status: currentCase.body.hasOwnProperty(\"status\")\r
+
+      \        ? currentCase.body.status\r
+
+      \        : pm.collectionVariables.get(\"userStatus\")\r
+
+      };\r
+
+      \r
+
+      pm.collectionVariables.set(\"expectedBody\",
+      JSON.stringify(expectedBody))\r
+
+      pm.collectionVariables.set(\"requestBody\",
+      JSON.stringify(currentCase.body))\r
+
+      \r
+
+      pm.request.url.path.push(pm.collectionVariables.get(\"duplicateUserId\"))\
+      \r
+
+      \r
+
+      pm.request.headers.upsert({\r
+
+      \    key: currentCase.header.key,\r
+
+      \    value: currentCase.header.value\r
+
+      });"
+    language: text/javascript
+  - type: afterResponse
+    code: "const currentCase = JSON.parse(pm.variables.get(\"currentCase\"));\r
+
+      const expected =
+      JSON.parse(pm.collectionVariables.get(\"expectedBody\"));\r
+
+      const contentType = pm.response.headers.get(\"content-type\");\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Status code is
+      ${currentCase.expected.statusCode}`, () => {\r
+
+      \    pm.response.to.have.status(currentCase.expected.statusCode);\r
+
+      });\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Response content-type is JSON`, () => {\r
+
+      \    pm.expect(contentType).to.include(\"application/json\");\r
+
+      });\r
+
+      \r
+
+      if (!contentType || !contentType.includes(\"application/json\")) {\r
+
+      \    return;\r
+
+      }\r
+
+      const response = pm.response.json()\r
+
+      \r
+
+      pm.test(`${currentCase.name} - PATCH response schema is valid`, () => {\r
+
+      \    pm.response.to.have.jsonSchema(currentCase.expected.schema);\r
+
+      });\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Response body matches expected values`, ()
+      => {\r
+
+      \    pm.expect(response.id).to.eql(pm.collectionVariables.get(\"duplicate\
+      UserId\"));\r
+
+      \    pm.expect(response.name).to.eql(expected.name);\r
+
+      \    pm.expect(response.email).to.eql(expected.email);\r
+
+      \    pm.expect(response.gender).to.eql(expected.gender);\r
+
+      \    pm.expect(response.status).to.eql(expected.status);\r
+
+      });\r
+
+      \r
+
+      if (pm.response.code === 200 && response.id) {\r
+
+      \    pm.sendRequest({\r
+
+      \        'method': 'GET',\r
+
+      \        'url':
+      `${pm.variables.replaceIn(\"{{baseUrl}}/{{api_v2}}/{{userPath}}\")}/${res\
+      ponse.id}`,\r
+
+      \        'header': {\r
+
+      \            \"Authorization\": \"Bearer \" +
+      pm.environment.get(\"validToken\")\r
+
+      \        }\r
+
+      \    }, function (err, getRes) {\r
+
+      \        pm.test(`${currentCase.name} - User info is updated correctly`,
+      () => {\r
+
+      \            pm.expect(err).to.eql(null);\r
+
+      \            const res = getRes.json();\r
+
+      \r
+
+      \            pm.expect(res.id).to.eql(pm.collectionVariables.get(\"duplic\
+      ateUserId\"));\r
+
+      \            pm.expect(res.name).to.eql(expected.name);\r
+
+      \            pm.expect(res.email).to.eql(expected.email);\r
+
+      \            pm.expect(res.gender).to.eql(expected.gender);\r
+
+      \            pm.expect(res.status).to.eql(expected.status);\r
+
+      \        })\r
+
+      \    });\r
+
+      }\r
+
+      \r
+
+      pm.collectionVariables.set(\"userName\", response.name);\r
+
+      pm.collectionVariables.set(\"userEmail\", response.email);\r
+
+      pm.collectionVariables.set(\"userGender\", response.gender);\r
+
+      pm.collectionVariables.set(\"userStatus\", response.status);\r
+
+      \r
+
+      let cases =
+      JSON.parse(pm.collectionVariables.get(\"updatePartialUserTestCases\"));\r
+
+      let index = parseInt(pm.collectionVariables.get(\"caseIndex\"));\r
+
+      index++;\r
+
+      \r
+
+      if (index < cases.length) {\r
+
+      \    pm.collectionVariables.set(\"caseIndex\", index);\r
+
+      \    pm.execution.setNextRequest(pm.info.requestName);\r
+
+      } else {\r
+
+      \    pm.collectionVariables.unset(\"updatePartialUserTestCases\");\r
+
+      \    pm.collectionVariables.unset(\"caseIndex\");\r
+
+      \    pm.collectionVariables.unset(\"currentCase\");\r
+
+      \    pm.collectionVariables.unset(\"requestBody\");\r
+
+      \    pm.collectionVariables.unset(\"expectedBody\");\r
+
+      }"
+    language: text/javascript
+order: 1000

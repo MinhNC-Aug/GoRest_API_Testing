@@ -1,0 +1,40 @@
+$kind: http-request
+url: "{{baseUrl}}/{{api_v2}}/{{userPath}}"
+method: GET
+headers:
+  Authorization: Bearer {{validToken}}
+auth:
+  type: bearer
+  credentials:
+    token: "{{rateLimitedToken}}"
+scripts:
+  - type: afterResponse
+    code: >-
+      const resetHeader = pm.collectionVariables.get("lastReset");
+
+      const waitTimeMs = (Number(resetHeader) * 1000);
+
+
+      pm.test("Reset time is valid future time", () => {
+          pm.expect(waitTimeMs).to.be.above(0);
+      });
+
+
+      setTimeout(() => {
+          pm.sendRequest(pm.request, (err, res) => {
+              pm.test("Request succeeds after reset", () => {
+                  pm.expect(res.code).to.not.eql(429);
+              });
+
+              const remaining = parseInt(res.headers.get("x-ratelimit-remaining"));
+
+              pm.test("Remaining increased after reset", () => {
+                  pm.expect(remaining).to.be.above(0);
+              });
+          });
+      }, waitTimeMs + 100);
+
+
+      pm.execution.setNextRequest("4. Cross Method Validation");
+    language: text/javascript
+order: 3000

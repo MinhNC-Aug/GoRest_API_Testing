@@ -1,0 +1,16 @@
+# Use this workspace to collaborate
+workspace:
+  id: a6ce0217-fed0-445a-9424-f0863ac9c7a8
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+cloudResources:
+  collections:
+    ..\postman\collections\GoRest API Testing: 38857744-70505b10-ab30-496d-9309-f601d10c8144
+  environments:
+    ..\postman\environments\GoRest.environment.yaml: 38857744-ac8d8a14-421c-4ae3-acfb-aa0dde8a0b4a
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

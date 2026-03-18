@@ -1,0 +1,585 @@
+$kind: http-request
+url: "{{baseUrl}}/{{api_v2}}/{{userPath}}"
+method: GET
+scripts:
+  - type: beforeRequest
+    code: "if (!pm.collectionVariables.get(\"getUserTestCases\")) {\r
+
+      \r
+
+      \    const testCases = [\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with no param\",\r
+
+      \            query: {},\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema:
+      JSON.parse(pm.collectionVariables.get(\"userSchema\")),\r
+
+      \                headers: {\r
+
+      \                    \"x-pagination-page\": \"1\",\r
+
+      \                    \"x-pagination-limit\": \"10\"\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with valid page param only\",\r
+
+      \            query: { page: \"1\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema:
+      JSON.parse(pm.collectionVariables.get(\"userSchema\")),\r
+
+      \                headers: {\r
+
+      \                    \"x-pagination-page\": \"1\",\r
+
+      \                    \"x-pagination-limit\": \"10\"\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with valid page limit param only\",\r
+
+      \            query: { per_page: \"5\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema:
+      JSON.parse(pm.collectionVariables.get(\"userSchema\")),\r
+
+      \                headers: {\r
+
+      \                    \"x-pagination-page\": \"1\",\r
+
+      \                    \"x-pagination-limit\": \"5\"\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with id\",\r
+
+      \            query: { id: pm.collectionVariables.get(\"userId\") },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema:
+      JSON.parse(pm.collectionVariables.get(\"userSchema\")),\r
+
+      \                headers: {\r
+
+      \                    \"x-pagination-page\": undefined,\r
+
+      \                    \"x-pagination-limit\": undefined\r
+
+      \                },\r
+
+      \                body: {\r
+
+      \                    id: pm.collectionVariables.get(\"userId\")\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with name\",\r
+
+      \            query: { name: pm.collectionVariables.get(\"userName\") },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema:
+      JSON.parse(pm.collectionVariables.get(\"userSchema\")),\r
+
+      \                headers: {\r
+
+      \                    \"x-pagination-page\": \"1\",\r
+
+      \                    \"x-pagination-limit\": \"10\"\r
+
+      \                },\r
+
+      \                body: {\r
+
+      \                    name: pm.collectionVariables.get(\"userName\")\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with email\",\r
+
+      \            query: { email: pm.collectionVariables.get(\"userEmail\")
+      },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema:
+      JSON.parse(pm.collectionVariables.get(\"userSchema\")),\r
+
+      \                headers: {\r
+
+      \                    \"x-pagination-page\": \"1\",\r
+
+      \                    \"x-pagination-limit\": \"10\"\r
+
+      \                },\r
+
+      \                body: {\r
+
+      \                    email: pm.collectionVariables.get(\"userEmail\")\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with status active\",\r
+
+      \            query: { status: \"active\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema:
+      JSON.parse(pm.collectionVariables.get(\"userSchema\")),\r
+
+      \                headers: {\r
+
+      \                    \"x-pagination-page\": \"1\",\r
+
+      \                    \"x-pagination-limit\": \"10\"\r
+
+      \                },\r
+
+      \                body: {\r
+
+      \                    status: \"active\"\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with status inactive\",\r
+
+      \            query: { status: \"inactive\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema:
+      JSON.parse(pm.collectionVariables.get(\"userSchema\")),\r
+
+      \                headers: {\r
+
+      \                    \"x-pagination-page\": \"1\",\r
+
+      \                    \"x-pagination-limit\": \"10\"\r
+
+      \                },\r
+
+      \                body: {\r
+
+      \                    status: \"inactive\"\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with male gender\",\r
+
+      \            query: { gender: \"male\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema:
+      JSON.parse(pm.collectionVariables.get(\"userSchema\")),\r
+
+      \                headers: {\r
+
+      \                    \"x-pagination-page\": \"1\",\r
+
+      \                    \"x-pagination-limit\": \"10\"\r
+
+      \                },\r
+
+      \                body: {\r
+
+      \                    gender: \"male\"\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Get user with female gender\",\r
+
+      \            query: { gender: \"female\" },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema:
+      JSON.parse(pm.collectionVariables.get(\"userSchema\")),\r
+
+      \                headers: {\r
+
+      \                    \"x-pagination-page\": \"1\",\r
+
+      \                    \"x-pagination-limit\": \"10\"\r
+
+      \                },\r
+
+      \                body: {\r
+
+      \                    gender: \"female\"\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"all params\",\r
+
+      \            query:\r
+
+      \            {\r
+
+      \                page: \"1\",\r
+
+      \                per_page: \"5\",\r
+
+      \                name: pm.collectionVariables.get(\"userName\"),\r
+
+      \                gender: pm.collectionVariables.get(\"userGender\"),\r
+
+      \                email: pm.collectionVariables.get(\"userEmail\"),\r
+
+      \                status: pm.collectionVariables.get(\"userStatus\")\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 200,\r
+
+      \                schema:
+      JSON.parse(pm.collectionVariables.get(\"userSchema\")),\r
+
+      \                headers:\r
+
+      \                {\r
+
+      \                    \"x-pagination-page\": \"1\",\r
+
+      \                    \"x-pagination-limit\": \"5\"\r
+
+      \                },\r
+
+      \                body: {\r
+
+      \                    name: pm.collectionVariables.get(\"userName\"),\r
+
+      \                    gender: pm.collectionVariables.get(\"userGender\"),\r
+
+      \                    email: pm.collectionVariables.get(\"userEmail\"),\r
+
+      \                    status: pm.collectionVariables.get(\"userStatus\")\r
+
+      \                }\r
+
+      \            }\r
+
+      \        }\r
+
+      \r
+
+      \    ];\r
+
+      \r
+
+      \    pm.collectionVariables.set(\"getUserTestCases\",
+      JSON.stringify(testCases));\r
+
+      \r
+
+      \    pm.collectionVariables.set(\"caseIndex\", 0);\r
+
+      }\r
+
+      \r
+
+      const cases =
+      JSON.parse(pm.collectionVariables.get(\"getUserTestCases\"));\r
+
+      const index = parseInt(pm.collectionVariables.get(\"caseIndex\"));\r
+
+      \r
+
+      const currentCase = cases[index];\r
+
+      \r
+
+      pm.variables.set(\"currentCase\", JSON.stringify(currentCase));\r
+
+      \r
+
+      pm.request.url.query.clear();\r
+
+      \r
+
+      for (let key in currentCase.query) {\r
+
+      \    const value = currentCase.query[key].toString();\r
+
+      \    if (key === \"id\") {\r
+
+      \        pm.request.url.path.push(value)\r
+
+      \    } else {\r
+
+      \        pm.request.url.query.add({\r
+
+      \            key: key,\r
+
+      \            value: value\r
+
+      \        });\r
+
+      \    }\r
+
+      \r
+
+      }"
+    language: text/javascript
+  - type: afterResponse
+    code: "const currentCase = JSON.parse(pm.variables.get(\"currentCase\"));\r
+
+      const expected = currentCase.expected;\r
+
+      const contentType = pm.response.headers.get(\"content-type\");\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Status code is ${expected.statusCode}`, ()
+      => {\r
+
+      \    pm.response.to.have.status(expected.statusCode);\r
+
+      });\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Response content-type is JSON`, () => {\r
+
+      \    pm.expect(contentType).to.include(\"application/json\");\r
+
+      });\r
+
+      \r
+
+      if (!contentType || !contentType.includes(\"application/json\")) {\r
+
+      \    return;\r
+
+      }\r
+
+      const response = pm.response.json()\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Schema is valid`, () => {\r
+
+      \    if (Array.isArray(response)) {\r
+
+      \        pm.expect(response.length, \"No error
+      message\").to.be.greaterThan(0);\r
+
+      \        response.forEach((item, index) => {\r
+
+      \            pm.expect(item, `Item at index ${index} failed
+      schema`).to.have.jsonSchema(expected.schema);\r
+
+      \        });\r
+
+      \    } else {\r
+
+      \        pm.response.to.have.jsonSchema(expected.schema);\r
+
+      \    }\r
+
+      });\r
+
+      \r
+
+      Object.keys(expected.headers).forEach(key => {\r
+
+      \    pm.test(`${currentCase.name} - Header ${key} to be
+      ${expected.headers[key]}`, () => {\r
+
+      \        pm.expect(pm.response.headers.get(key)).to.equal(expected.header\
+      s[key].toString());\r
+
+      \    });\r
+
+      });\r
+
+      \r
+
+      if (expected.body) {\r
+
+      \    const items = Array.isArray(response) ? response : [response];\r
+
+      \    Object.keys(expected.body).forEach(key => {\r
+
+      \        pm.test(`${currentCase.name} - Verify all items have ${key}:
+      ${expected.body[key]}`, () => {\r
+
+      \            items.forEach((item, i) => {\r
+
+      \                pm.expect(item[key], `Item ${i}
+      mismatch`).to.eql(expected.body[key]);\r
+
+      \            });\r
+
+      \        });\r
+
+      \    });\r
+
+      }\r
+
+      \r
+
+      let cases =
+      JSON.parse(pm.collectionVariables.get(\"getUserTestCases\"));\r
+
+      let index = parseInt(pm.collectionVariables.get(\"caseIndex\"));\r
+
+      index++;\r
+
+      \r
+
+      if (index < cases.length) {\r
+
+      \    pm.collectionVariables.set(\"caseIndex\", index);\r
+
+      \    pm.execution.setNextRequest(pm.info.requestName);\r
+
+      } else {\r
+
+      \    pm.collectionVariables.unset(\"getUserTestCases\");\r
+
+      \    pm.collectionVariables.unset(\"caseIndex\");\r
+
+      }"
+    language: text/javascript
+order: 1000

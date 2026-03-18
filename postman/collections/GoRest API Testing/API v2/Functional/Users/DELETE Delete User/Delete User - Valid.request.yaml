@@ -1,0 +1,74 @@
+$kind: http-request
+url: "{{baseUrl}}/{{api_v2}}/{{userPath}}/{{userId}}"
+method: DELETE
+body:
+  type: json
+  content: ""
+scripts:
+  - type: afterResponse
+    code: "const errorSchema =
+      JSON.parse(pm.collectionVariables.get(\"errorSchema\"));\r
+
+      const contentType = pm.response.headers.get(\"content-type\");\r
+
+      \r
+
+      \r
+
+      const validateError
+      =JSON.parse(pm.collectionVariables.get(\"validateError\"));\r
+
+      \r
+
+      pm.test(`Delete user successfully - Status code is 204`, () => {\r
+
+      \    pm.response.to.have.status(204);\r
+
+      });\r
+
+      \r
+
+      if (pm.response.code === 204) {\r
+
+      \    pm.sendRequest({\r
+
+      \        'method': \"GET\",\r
+
+      \        'url':
+      `${pm.variables.replaceIn(\"{{baseUrl}}/{{api_v2}}/{{userPath}}\")}/${pm.\
+      collectionVariables.get(\"userId\")}`,\r
+
+      \        'header': {\r
+
+      \            \"Authorization\": \"Bearer \" +
+      pm.environment.get(\"validToken\")\r
+
+      \        }\r
+
+      \    }, function (err, getRes) {\r
+
+      \r
+
+      \        pm.test(\"User info is deleted successfully\", () => {\r
+
+      \            pm.expect(err).to.eql(null);\r
+
+      \            const res = getRes.json();\r
+
+      \r
+
+      \            pm.expect(getRes.code).to.eql(404);\r
+
+      \            pm.expect(res).to.have.jsonSchema(errorSchema);\r
+
+      \            pm.expect(res.message).to.eql(validateError.notExist);\r
+
+      \        });\r
+
+      \r
+
+      \    });\r
+
+      }"
+    language: text/javascript
+order: 1000

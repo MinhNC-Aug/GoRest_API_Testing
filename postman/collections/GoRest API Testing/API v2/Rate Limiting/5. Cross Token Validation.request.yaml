@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/{{api_v2}}/{{userPath}}"
+method: GET
+headers:
+  Authorization: Bearer {{secondToken}}
+auth:
+  type: bearer
+  credentials:
+    token: "{{validToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Different token should NOT be rate limited", () => {
+          pm.expect(pm.response.code).to.not.eql(429);
+      });
+    language: text/javascript
+order: 5000

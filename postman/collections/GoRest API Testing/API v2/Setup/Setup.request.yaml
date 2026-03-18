@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/{{api_v2}}/{{userPath}}"
+method: GET
+scripts:
+  - type: beforeRequest
+    code: "//clean up prior test data (if any)\r
+
+      const variables = pm.collectionVariables.toJSON().values;\r
+
+      const variablesToKeep = [\"userSchema\", \"validationErrorSchema\",
+      \"errorSchema\", \"validateError\"];\r
+
+      \r
+
+      variables.forEach(variable => {\r
+
+      \    if (!variablesToKeep.includes(variable.key)) {\r
+
+      \        pm.collectionVariables.unset(variable.key);\r
+
+      \    }\r
+
+      });"
+    language: text/javascript
+order: 1000

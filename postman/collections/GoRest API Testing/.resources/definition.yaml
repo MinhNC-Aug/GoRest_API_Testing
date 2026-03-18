@@ -1,0 +1,15 @@
+$kind: collection
+variables:
+  userSchema: ""
+  validationErrorSchema: ""
+  errorSchema: ""
+  validateError: ""
+  rateLimitCounter: ""
+  lastReset: ""
+  prevRemaining: ""
+auth:
+  - id: 4fa2309a-115b-45e0-ae6f-0062cce9f189
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{validToken}}"

@@ -1,0 +1,420 @@
+$kind: http-request
+url: "{{baseUrl}}/{{api_v2}}/{{userPath}}/{{userId}}"
+method: DELETE
+body:
+  type: json
+  content: ""
+scripts:
+  - type: beforeRequest
+    code: "const errorSchema =
+      JSON.parse(pm.collectionVariables.get(\"errorSchema\"));\r
+
+      \r
+
+      const validateError =
+      JSON.parse(pm.collectionVariables.get(\"validateError\"));\r
+
+      \r
+
+      if (!pm.collectionVariables.get(\"deleteUserAuthNTestCases\")) {\r
+
+      \r
+
+      \    const testCases = [\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Delete user successfully with valid token\",\r
+
+      \            header: [\r
+
+      \                {\r
+
+      \                    key: \"Content-Type\",\r
+
+      \                    value: \"application/json\"\r
+
+      \                },\r
+
+      \                {\r
+
+      \                    key: \"Authorization\",\r
+
+      \                    value: \"Bearer \" +
+      pm.environment.get(\"validToken\")\r
+
+      \                }\r
+
+      \            ],\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 204,\r
+
+      \                schema: null\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot delete user with deleted token\",\r
+
+      \            header: [\r
+
+      \                {\r
+
+      \                    key: \"Content-Type\",\r
+
+      \                    value: \"application/json\"\r
+
+      \                },\r
+
+      \                {\r
+
+      \                    key: \"Authorization\",\r
+
+      \                    value: \"Bearer \" +
+      pm.environment.get(\"deletedToken\")\r
+
+      \                }\r
+
+      \            ],\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 401,\r
+
+      \                schema: errorSchema,\r
+
+      \                errors: {\r
+
+      \                    message: validateError.notAuthenticate\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot delete user with expired token\",\r
+
+      \            header: [\r
+
+      \                {\r
+
+      \                    key: \"Content-Type\",\r
+
+      \                    value: \"application/json\"\r
+
+      \                },\r
+
+      \                {\r
+
+      \                    key: \"Authorization\",\r
+
+      \                    value: \"Bearer \" +
+      pm.environment.get(\"expiredToken\")\r
+
+      \                }\r
+
+      \            ],\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 401,\r
+
+      \                schema: errorSchema,\r
+
+      \                errors: {\r
+
+      \                    message: validateError.notAuthenticate\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot delete user with malformed token\",\r
+
+      \            header: [\r
+
+      \                {\r
+
+      \                    key: \"Content-Type\",\r
+
+      \                    value: \"application/json\"\r
+
+      \                },\r
+
+      \                {\r
+
+      \                    key: \"Authorization\",\r
+
+      \                    value: pm.environment.get(\"validToken\")\r
+
+      \                }\r
+
+      \            ],\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 401,\r
+
+      \                schema: errorSchema,\r
+
+      \                errors: {\r
+
+      \                    message: validateError.notAuthenticate\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Cannot delete user with no token\",\r
+
+      \            header: [\r
+
+      \                {\r
+
+      \                    key: \"Content-Type\",\r
+
+      \                    value: \"application/json\"\r
+
+      \                }\r
+
+      \            ],\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 401,\r
+
+      \                schema: errorSchema,\r
+
+      \                errors: {\r
+
+      \                    message: validateError.notAuthenticate\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \    ];\r
+
+      \r
+
+      \    pm.collectionVariables.set(\"deleteUserAuthNTestCases\",
+      JSON.stringify(testCases));\r
+
+      \r
+
+      \    pm.collectionVariables.set(\"caseIndex\", 0);\r
+
+      }\r
+
+      \r
+
+      const cases =
+      JSON.parse(pm.collectionVariables.get(\"deleteUserAuthNTestCases\"));\r
+
+      const index = parseInt(pm.collectionVariables.get(\"caseIndex\"));\r
+
+      \r
+
+      const currentCase = cases[index];\r
+
+      \r
+
+      pm.variables.set(\"currentCase\", JSON.stringify(currentCase));\r
+
+      \r
+
+      currentCase.header.forEach(h => {\r
+
+      \    pm.request.headers.upsert({\r
+
+      \        key: h.key,\r
+
+      \        value: h.value\r
+
+      \    });\r
+
+      });"
+    language: text/javascript
+  - type: afterResponse
+    code: "const errorSchema =
+      JSON.parse(pm.collectionVariables.get(\"errorSchema\"));\r
+
+      const currentCase = JSON.parse(pm.variables.get(\"currentCase\"));\r
+
+      const contentType = pm.response.headers.get(\"content-type\");\r
+
+      \r
+
+      const validateError
+      =JSON.parse(pm.collectionVariables.get(\"validateError\"));\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Status code is
+      ${currentCase.expected.statusCode}`, () => {\r
+
+      \    pm.response.to.have.status(currentCase.expected.statusCode);\r
+
+      });\r
+
+      \r
+
+      if (pm.response.code === 204) {\r
+
+      \r
+
+      \    pm.sendRequest({\r
+
+      \        'method': 'GET',\r
+
+      \        'url':
+      `${pm.variables.replaceIn(\"{{baseUrl}}/{{api_v2}}/{{userPath}}\")}/${pm.\
+      collectionVariables.get(\"userId\")}`,\r
+
+      \        'header': {\r
+
+      \            \"Authorization\": \"Bearer \" +
+      pm.environment.get(\"validToken\")\r
+
+      \        }\r
+
+      \    }, function (err, getRes) {\r
+
+      \r
+
+      \        pm.test(`${currentCase.name} - User info is deleted`, () => {\r
+
+      \            pm.expect(err).to.eql(null);\r
+
+      \            const res = getRes.json();\r
+
+      \r
+
+      \            pm.expect(getRes.code).to.eql(404);\r
+
+      \            pm.expect(res).to.have.jsonSchema(errorSchema);\r
+
+      \            pm.expect(res.message).to.eql(validateError.notExist);\r
+
+      \        })\r
+
+      \    })\r
+
+      } else {\r
+
+      \r
+
+      \    pm.test(`${currentCase.name} - Response content-type is JSON`, () =>
+      {\r
+
+      \        pm.expect(contentType).to.include(\"application/json\");\r
+
+      \    });\r
+
+      \r
+
+      \    if (!contentType || !contentType.includes(\"application/json\")) {\r
+
+      \        return;\r
+
+      \    }\r
+
+      \    const response = pm.response.json()\r
+
+      \r
+
+      \    pm.test(`${currentCase.name} - Response schema is valid`, () => {\r
+
+      \        pm.response.to.have.jsonSchema(currentCase.expected.schema);\r
+
+      \    });\r
+
+      \r
+
+      \    pm.test(`${currentCase.name} - Response body shows correct error
+      messages`, () => {\r
+
+      \        const expectedErrors = currentCase.expected.errors;\r
+
+      \        Object.entries(expectedErrors).forEach(([key, message]) => {\r
+
+      \            pm.expect(response).to.have.property(key);\r
+
+      \            pm.expect(response[key]).to.include(message);\r
+
+      \        });\r
+
+      \    });\r
+
+      }\r
+
+      \r
+
+      let cases =
+      JSON.parse(pm.collectionVariables.get(\"deleteUserAuthNTestCases\"));\r
+
+      let index = parseInt(pm.collectionVariables.get(\"caseIndex\"));\r
+
+      index++;\r
+
+      \r
+
+      if (index < cases.length) {\r
+
+      \    pm.collectionVariables.set(\"caseIndex\", index);\r
+
+      \    pm.execution.setNextRequest(pm.info.requestName);\r
+
+      } else {\r
+
+      \    pm.collectionVariables.unset(\"deleteUserAuthNTestCases\");\r
+
+      \    pm.collectionVariables.unset(\"currentCase\");\r
+
+      \    pm.collectionVariables.unset(\"caseIndex\");\r
+
+      \    pm.collectionVariables.unset(\"requestBody\");\r
+
+      }"
+    language: text/javascript
+order: 5000

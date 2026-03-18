@@ -1,0 +1,250 @@
+$kind: http-request
+url: "{{baseUrl}}/{{api_v2}}/{{userPath}}"
+method: DELETE
+body:
+  type: json
+  content: ""
+scripts:
+  - type: beforeRequest
+    code: "const errorSchema =
+      JSON.parse(pm.collectionVariables.get(\"errorSchema\"));\r
+
+      \r
+
+      const validateError = pm.collectionVariables.get(\"validateError\");\r
+
+      \r
+
+      if (!pm.collectionVariables.get(\"deleteUserInvalidTestCases\")) {\r
+
+      \r
+
+      \    const testCases = [\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Delete user that is already deleted\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 404,\r
+
+      \                schema: errorSchema,\r
+
+      \                errors: {\r
+
+      \                    message: validateError.notExist\r
+
+      \                }\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Delete user not exist\",\r
+
+      \            id: \"0\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {},\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 404,\r
+
+      \                schema: errorSchema,\r
+
+      \                errors: {\r
+
+      \                    message: validateError.notExist\r
+
+      \                }\r
+
+      \            }\r
+
+      \        }\r
+
+      \r
+
+      \    ];\r
+
+      \r
+
+      \    pm.collectionVariables.set(\"deleteUserInvalidTestCases\",
+      JSON.stringify(testCases));\r
+
+      \r
+
+      \    pm.collectionVariables.set(\"caseIndex\", 0);\r
+
+      }\r
+
+      \r
+
+      const cases =
+      JSON.parse(pm.collectionVariables.get(\"deleteUserInvalidTestCases\"));\r
+
+      const index = parseInt(pm.collectionVariables.get(\"caseIndex\"));\r
+
+      \r
+
+      const currentCase = cases[index];\r
+
+      \r
+
+      pm.variables.set(\"currentCase\", JSON.stringify(currentCase));\r
+
+      \r
+
+      if (!currentCase.id) {\r
+
+      \    pm.request.url.path.push(pm.collectionVariables.get(\"userId\"))\r
+
+      } else {\r
+
+      \    pm.request.url.path.push(currentCase.id)\r
+
+      }\r
+
+      \r
+
+      pm.request.headers.upsert({\r
+
+      \    key: currentCase.header.key,\r
+
+      \    value: currentCase.header.value\r
+
+      });"
+    language: text/javascript
+  - type: afterResponse
+    code: "const contentType = pm.response.headers.get(\"content-type\");\r
+
+      const currentCase = JSON.parse(pm.variables.get(\"currentCase\"));\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Status code is
+      ${currentCase.expected.statusCode}`, () => {\r
+
+      \    pm.response.to.have.status(currentCase.expected.statusCode);\r
+
+      });\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Response content-type is JSON`, () => {\r
+
+      \    pm.expect(contentType).to.include(\"application/json\");\r
+
+      });\r
+
+      \r
+
+      if (!contentType || !contentType.includes(\"application/json\")) {\r
+
+      \    return;\r
+
+      }\r
+
+      const response = pm.response.json()\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Response schema is valid`, () => {\r
+
+      \    pm.response.to.have.jsonSchema(currentCase.expected.schema);\r
+
+      })\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Response body shows correct error
+      messages`, () => {\r
+
+      \    const expectedErrors = currentCase.expected.errors;\r
+
+      \    if (currentCase.expected.statusCode === 422) {\r
+
+      \        pm.expect(response.length, \"No error
+      message\").to.be.greaterThan(0);\r
+
+      \        Object.entries(expectedErrors).forEach(([field, message]) => {\r
+
+      \            const error = response.find(e => e.field === field);\r
+
+      \            pm.expect(error, `Missing error for field:
+      ${field}`).to.exist;\r
+
+      \            pm.expect(error.message).to.include(message);\r
+
+      \        });\r
+
+      \    } else {\r
+
+      \        Object.entries(expectedErrors).forEach(([key, message]) => {\r
+
+      \            pm.expect(response).to.have.property(key);\r
+
+      \            pm.expect(response[key]).to.include(message);\r
+
+      \        });\r
+
+      \    }\r
+
+      \r
+
+      });\r
+
+      \r
+
+      let cases =
+      JSON.parse(pm.collectionVariables.get(\"deleteUserInvalidTestCases\"));\r
+
+      let index = parseInt(pm.collectionVariables.get(\"caseIndex\"));\r
+
+      index++;\r
+
+      \r
+
+      if (index < cases.length) {\r
+
+      \    pm.collectionVariables.set(\"caseIndex\", index);\r
+
+      \    pm.execution.setNextRequest(pm.info.requestName);\r
+
+      } else {\r
+
+      \    pm.collectionVariables.unset(\"deleteUserInvalidTestCases\");\r
+
+      \    pm.collectionVariables.unset(\"currentCase\");\r
+
+      \    pm.collectionVariables.unset(\"caseIndex\");\r
+
+      }"
+    language: text/javascript
+order: 2000

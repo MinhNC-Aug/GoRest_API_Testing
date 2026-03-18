@@ -1,0 +1,186 @@
+$kind: collection
+scripts:
+  - type: http:beforeRequest
+    code: "const userSchema = JSON.stringify({\r
+
+      \    \"type\": \"object\",\r
+
+      \    \"required\": [\"id\", \"name\", \"gender\", \"email\",
+      \"status\"],\r
+
+      \    \"additionalProperties\": false,\r
+
+      \    \"properties\": {\r
+
+      \        \"id\": {\r
+
+      \            \"type\": \"number\",\r
+
+      \            \"description\": \"The unique identifier for the user\"\r
+
+      \        },\r
+
+      \        \"name\": {\r
+
+      \            \"type\": \"string\",\r
+
+      \            \"minLength\": 3,\r
+
+      \            \"maxLength\": 200\r
+
+      \        },\r
+
+      \        \"gender\": {\r
+
+      \            \"type\": \"string\",\r
+
+      \            \"enum\": [\"male\", \"female\"]\r
+
+      \        },\r
+
+      \        \"email\": {\r
+
+      \            \"type\": \"string\",\r
+
+      \            \"format\": \"email\"\r
+
+      \        },\r
+
+      \        \"status\": {\r
+
+      \            \"type\": \"string\",\r
+
+      \            \"enum\": [\"active\", \"inactive\"]\r
+
+      \        }\r
+
+      \    }\r
+
+      });\r
+
+      \r
+
+      const validationErrorSchema = JSON.stringify({\r
+
+      \    \"type\": \"array\",\r
+
+      \    \"items\": {\r
+
+      \        \"type\": \"object\",\r
+
+      \        \"required\": [\"field\", \"message\"],\r
+
+      \        \"properties\": {\r
+
+      \            \"field\": { \"type\": \"string\" },\r
+
+      \            \"message\": { \"type\": \"string\" }\r
+
+      \        }\r
+
+      \    }\r
+
+      })\r
+
+      \r
+
+      const errorSchema = JSON.stringify({\r
+
+      \    type: \"object\",\r
+
+      \    required: [\"message\"],\r
+
+      \    properties: {\r
+
+      \        message: {\r
+
+      \            type: \"string\"\r
+
+      \        }\r
+
+      \    },\r
+
+      \    additionalProperties: false\r
+
+      })\r
+
+      \r
+
+      const validateError = JSON.stringify({\r
+
+      \    missingName: \"can't be blank\",\r
+
+      \    tooShortName: \"is too short (minimum is 3 characters)\",\r
+
+      \    tooLongName: \"is too long (maximum is 200 characters)\",\r
+
+      \    missingEmail: \"can't be blank\",\r
+
+      \    invalidEmail: \"is invalid\",\r
+
+      \    duplicateEmail: \"has already been taken\",\r
+
+      \    missingGender: \"can't be blank, can be male or female\",\r
+
+      \    invalidGender: \"can't be blank, can be male or female\",\r
+
+      \    missingStatus: \"can't be blank\",\r
+
+      \    invalidStatus: \"can't be blank\",\r
+
+      \    wrongContentType: \"Unsupported media type. Please send Content-Type:
+      application/json\",\r
+
+      \    wrongMethod: \"not allowed on this endpoint\",\r
+
+      \    notExist: \"Resource not found\",\r
+
+      \    notAuthenticated: \"Authentication failed\",\r
+
+      \    invalidToken: \"Invalid token\",\r
+
+      \    notAuthorized: \"Authorization failed\",\r
+
+      \    rateLimited: \"Too many requests\"\r
+
+      })\r
+
+      \r
+
+      if (!pm.collectionVariables.get(\"userSchema\") ||
+      pm.collectionVariables.get(\"userSchema\") !== userSchema) {\r
+
+      \    pm.collectionVariables.set(\"userSchema\", userSchema);\r
+
+      }\r
+
+      \r
+
+      if (!pm.collectionVariables.get(\"validationErrorSchema\") ||
+      pm.collectionVariables.get(\"validationErrorSchema\") !==
+      validationErrorSchema) {\r
+
+      \    pm.collectionVariables.set(\"validationErrorSchema\",
+      validationErrorSchema);\r
+
+      }\r
+
+      \r
+
+      if (!pm.collectionVariables.get(\"errorSchema\") ||
+      pm.collectionVariables.get(\"errorSchema\") !== errorSchema) {\r
+
+      \    pm.collectionVariables.set(\"errorSchema\", errorSchema);\r
+
+      }\r
+
+      \r
+
+      if (!pm.collectionVariables.get(\"validateError\") ||
+      pm.collectionVariables.get(\"validateError\") !== validateError) {\r
+
+      \    pm.collectionVariables.set(\"validateError\", validateError);\r
+
+      }"
+    language: text/javascript
+order: 1000

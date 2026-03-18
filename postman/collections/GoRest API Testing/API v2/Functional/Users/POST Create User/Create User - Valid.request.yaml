@@ -1,0 +1,566 @@
+$kind: http-request
+url: "{{baseUrl}}/{{api_v2}}/{{userPath}}"
+method: POST
+body:
+  type: json
+  content: "{{requestBody}}"
+scripts:
+  - type: beforeRequest
+    code: "const userData = {\r
+
+      \    name: pm.variables.replaceIn(\"{{$randomUserName}}\"),\r
+
+      \    gender: (Math.random() > 0.5 ? \"male\" : \"female\"),\r
+
+      \    status: (Math.random() > 0.5 ? \"active\" : \"inactive\")\r
+
+      };\r
+
+      \r
+
+      const userSchema =
+      JSON.parse(pm.collectionVariables.get(\"userSchema\"));\r
+
+      \r
+
+      if (!pm.collectionVariables.get(\"createValidUserTestCases\")) {\r
+
+      \r
+
+      \    const testCases = [\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Create user successfully with name having 3
+      characters\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: \"aaa\",\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: userData.gender,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 201,\r
+
+      \                schema: userSchema\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Create user successfully with name having 200
+      characters\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: \"a\".repeat(200),\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: userData.gender,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 201,\r
+
+      \                schema: userSchema\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Create user successfully with male gender\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: \"male\",\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 201,\r
+
+      \                schema: userSchema\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Create user successfully with female gender\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: \"female\",\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 201,\r
+
+      \                schema: userSchema\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Create user successfully with active status\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: userData.gender,\r
+
+      \                status: \"active\"\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 201,\r
+
+      \                schema: userSchema\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Create user successfully with inactive status\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: userData.gender,\r
+
+      \                status: \"inactive\"\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 201,\r
+
+      \                schema: userSchema\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Create user successfully with duplicate information
+      except email\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: userData.gender,\r
+
+      \                status: userData.status\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 201,\r
+
+      \                duplicate: true,\r
+
+      \                schema: userSchema\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \        {\r
+
+      \            name: \"Create user successfully with additional fields\",\r
+
+      \            header: {\r
+
+      \                key: \"Content-Type\",\r
+
+      \                value: \"application/json\"\r
+
+      \            },\r
+
+      \            body: {\r
+
+      \                name: userData.name,\r
+
+      \                email:
+      pm.variables.replaceIn(\"{{$randomEmail}}\").toLowerCase(),\r
+
+      \                gender: userData.gender,\r
+
+      \                status: userData.status,\r
+
+      \                test: \"test\"\r
+
+      \            },\r
+
+      \            expected:\r
+
+      \            {\r
+
+      \                statusCode: 201,\r
+
+      \                schema: userSchema\r
+
+      \            }\r
+
+      \        },\r
+
+      \r
+
+      \    ];\r
+
+      \r
+
+      \    pm.collectionVariables.set(\"createValidUserTestCases\",
+      JSON.stringify(testCases));\r
+
+      \r
+
+      \    pm.collectionVariables.set(\"caseIndex\", 0);\r
+
+      }\r
+
+      \r
+
+      const cases =
+      JSON.parse(pm.collectionVariables.get(\"createValidUserTestCases\"));\r
+
+      const index = parseInt(pm.collectionVariables.get(\"caseIndex\"));\r
+
+      \r
+
+      const currentCase = cases[index];\r
+
+      \r
+
+      pm.variables.set(\"currentCase\", JSON.stringify(currentCase));\r
+
+      \r
+
+      pm.collectionVariables.set(\"requestBody\",
+      JSON.stringify(currentCase.body))\r
+
+      \r
+
+      pm.request.headers.upsert({\r
+
+      \    key: currentCase.header.key,\r
+
+      \    value: currentCase.header.value\r
+
+      });"
+    language: text/javascript
+  - type: afterResponse
+    code: "const currentCase = JSON.parse(pm.variables.get(\"currentCase\"));\r
+
+      const contentType = pm.response.headers.get(\"content-type\");\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Status code is
+      ${currentCase.expected.statusCode}`, () => {\r
+
+      \    pm.response.to.have.status(currentCase.expected.statusCode);\r
+
+      });\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Response content-type is JSON`, () => {\r
+
+      \    pm.expect(contentType).to.include(\"application/json\");\r
+
+      });\r
+
+      \r
+
+      if (!contentType || !contentType.includes(\"application/json\")) {\r
+
+      \    return;\r
+
+      }\r
+
+      const response = pm.response.json()\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Response schema is valid`, () => {\r
+
+      \    pm.response.to.have.jsonSchema(currentCase.expected.schema);\r
+
+      });\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Server generated a valid numeric ID`, () =>
+      {\r
+
+      \    pm.expect(response.id).to.be.a('number');\r
+
+      \    pm.expect(response.id).to.be.above(0);\r
+
+      });\r
+
+      \r
+
+      pm.test(`${currentCase.name} - Response body matches the sent data`, () =>
+      {\r
+
+      \    pm.expect(response.name).to.eql(currentCase.body.name);\r
+
+      \    pm.expect(response.gender).to.eql(currentCase.body.gender);\r
+
+      \    pm.expect(response.email).to.eql(currentCase.body.email);\r
+
+      \    pm.expect(response.status).to.eql(currentCase.body.status);\r
+
+      });\r
+
+      \r
+
+      if (response.id) {\r
+
+      \    pm.collectionVariables.set(\"userId\", response.id);\r
+
+      }\r
+
+      \r
+
+      if (currentCase.expected.duplicate) {\r
+
+      \    pm.collectionVariables.set(\"duplicateUserId\", response.id)\r
+
+      }\r
+
+      \r
+
+      if (pm.response.code === 201 && response.id) {\r
+
+      \    pm.sendRequest({\r
+
+      \        'method': 'GET',\r
+
+      \        'url':
+      `${pm.variables.replaceIn(\"{{baseUrl}}/{{api_v2}}/{{userPath}}\")}/${res\
+      ponse.id}`,\r
+
+      \        'header': {\r
+
+      \            \"Authorization\": \"Bearer \" +
+      pm.environment.get(\"validToken\")\r
+
+      \        }\r
+
+      \    }, function (err, getRes) {\r
+
+      \r
+
+      \        pm.test(`${currentCase.name} - User info is created and saved
+      correctly`, () => {\r
+
+      \            pm.expect(err).to.eql(null);\r
+
+      \            const res = getRes.json();\r
+
+      \r
+
+      \            pm.expect(res.id).to.eql(pm.collectionVariables.get(\"userId\
+      \"));\r
+
+      \            pm.expect(res.name).to.eql(currentCase.body.name);\r
+
+      \            pm.expect(res.gender).to.eql(currentCase.body.gender);\r
+
+      \            pm.expect(res.email).to.eql(currentCase.body.email);\r
+
+      \            pm.expect(res.status).to.eql(currentCase.body.status);\r
+
+      \        })\r
+
+      \    })\r
+
+      }\r
+
+      \r
+
+      let cases =
+      JSON.parse(pm.collectionVariables.get(\"createValidUserTestCases\"));\r
+
+      let index = parseInt(pm.collectionVariables.get(\"caseIndex\"));\r
+
+      index++;\r
+
+      \r
+
+      if (index < cases.length) {\r
+
+      \    pm.collectionVariables.set(\"caseIndex\", index);\r
+
+      \    pm.execution.setNextRequest(pm.info.requestName);\r
+
+      } else {\r
+
+      \    pm.collectionVariables.set(\"userName\", currentCase.body.name);\r
+
+      \    pm.collectionVariables.set(\"userGender\",
+      currentCase.body.gender);\r
+
+      \    pm.collectionVariables.set(\"userEmail\", currentCase.body.email);\r
+
+      \    pm.collectionVariables.set(\"userStatus\",
+      currentCase.body.status);\r
+
+      \    pm.collectionVariables.unset(\"createValidUserTestCases\");\r
+
+      \    pm.collectionVariables.unset(\"currentCase\");\r
+
+      \    pm.collectionVariables.unset(\"caseIndex\");\r
+
+      \    pm.collectionVariables.unset(\"requestBody\");\r
+
+      }"
+    language: text/javascript
+order: 1000

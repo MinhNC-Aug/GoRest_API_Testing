@@ -1,0 +1,88 @@
+$kind: http-request
+url: "{{baseUrl}}/{{api_v2}}/{{userPath}}"
+method: GET
+headers:
+  Authorization: Bearer {{validToken}}
+auth:
+  type: bearer
+  credentials:
+    token: "{{rateLimitedToken}}"
+scripts:
+  - type: afterResponse
+    code: >-
+      const count = pm.collectionVariables.get("rateLimitCounter");
+
+      const limitPerMinute = pm.environment.get("limitPerMinute");
+
+
+      const headers = pm.response.headers;
+
+      const limitHeader = headers.get("x-ratelimit-limit");
+
+      const remainingHeader = headers.get("x-ratelimit-remaining");
+
+      const resetHeader = headers.get("x-ratelimit-reset");
+
+
+      pm.test("Headers exist", () => {
+          pm.expect(headers.has("x-ratelimit-limit")).to.be.true;
+          pm.expect(headers.has("x-ratelimit-remaining")).to.be.true;
+          pm.expect(headers.has("x-ratelimit-reset")).to.be.true;
+      });
+
+
+      pm.test("Limit matches config", () => {
+          pm.expect(limitHeader).to.eql(limitPerMinute);
+      });
+
+
+      const refillInterval = Math.ceil(60 / limitPerMinute);
+
+
+      pm.test("Reset header represents seconds until next refill", () => {
+          pm.expect(Number(resetHeader)).to.be.at.most(refillInterval);
+      });
+
+
+      if (count < limitPerMinute - 1) {
+          pm.test("Status 200 before limit", () => {
+              pm.response.to.have.status(200);
+          });
+
+          pm.collectionVariables.set("prevRemaining", remainingHeader);
+          pm.collectionVariables.set("rateLimitCounter", count + 1);
+
+          pm.execution.setNextRequest("2. Exhaust Rate Limit");
+      } else {
+          pm.test("Status 429 when rate limited", () => {
+              pm.expect(pm.response.code).to.equal(429);
+          });
+
+          pm.test("Remaining header is 0", () => {
+              pm.expect(remainingHeader).to.eql("0");
+          });
+
+          const validateError = JSON.parse(pm.collectionVariables.get("validateError"));
+          const errorSchema = JSON.parse(pm.collectionVariables.get("errorSchema"))
+
+          const contentType = headers.get("content-type");
+          if (contentType && contentType.includes("application/json")) {
+
+              const response = pm.response.json();
+
+              pm.test("Error schema is valid", () => {
+                  pm.response.to.have.jsonSchema(errorSchema);
+              });
+
+              pm.test("Response body shows correct error message", () => {
+                  pm.expect(response).to.have.property("message");
+                  pm.expect(response.message).to.include(validateError.rateLimited);
+              });
+          }
+
+          pm.collectionVariables.set("lastReset", resetHeader);
+
+          pm.execution.setNextRequest("3. Reset Validation");
+      }
+    language: text/javascript
+order: 2000
